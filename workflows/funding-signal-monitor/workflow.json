@@ -1,0 +1,150 @@
+{
+  "name": "Funding signal monitor (open-gtm-skills)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Funding signal monitor\nEvery 6 hours: read a funding news RSS feed, keep posts from the last 90 days that match your keywords, skip ones already sent, and post each to Slack.\n\n1. Edit **Config**\n2. Paste your Slack incoming webhook URL in **Send to Slack**\n3. Activate the workflow (dedupe only remembers posts in active runs)",
+        "height": 260,
+        "width": 460
+      },
+      "id": "0ed1c89e-9f5b-5281-b039-0f1ef41189f9",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "3921f6e0-1da6-5f1d-b845-85223d4b523b",
+      "name": "Every 6 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit these settings, then save. Everything else reads from here.\nreturn [{\n  json: {\n    feedUrl: 'https://techcrunch.com/category/fundraising/feed/',\n    // Only keep posts that mention at least one of these words.\n    keywords: ['raises', 'raised', 'funding', 'seed', 'series a', 'series b', 'series c', 'pre-seed'],\n    // Optional: only keep posts that also mention one of these (leave empty to keep all).\n    mustAlsoMention: [],\n    // Signals older than this are stale. 90 days is the default in this repo.\n    maxAgeDays: 90,\n  },\n}];\n"
+      },
+      "id": "d56e8f15-604d-5491-b3b9-aea73660b9b6",
+      "name": "Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.feedUrl }}",
+        "options": {}
+      },
+      "id": "21d96275-2e16-5a16-aeef-4e390d0d87e8",
+      "name": "Read feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep fresh funding posts, pull out the round and amount, and skip posts already sent.\nconst config = $('Config').first().json;\nconst keywords = config.keywords.map((k) => k.toLowerCase());\nconst mustAlso = (config.mustAlsoMention || []).map((k) => k.toLowerCase());\nconst cutoff = Date.now() - config.maxAgeDays * 24 * 60 * 60 * 1000;\n\nconst staticData = $getWorkflowStaticData('global');\nconst seen = new Set(staticData.seenLinks || []);\n\nconst ROUND_RE = /\\b(pre-seed|seed|series [a-h]|growth round|bridge round)\\b/i;\nconst AMOUNT_RE = /(\\$|€|£|₹|rs\\.?\\s?)\\s?\\d+(?:[.,]\\d+)?\\s?(?:k|m|mn|million|b|bn|billion|cr|crore)?\\b/i;\n\nconst results = [];\nfor (const item of $input.all()) {\n  const post = item.json;\n  const title = String(post.title || '');\n  const text = `${title} ${post.contentSnippet || post.content || ''}`.toLowerCase();\n  const published = Date.parse(post.isoDate || post.pubDate || '');\n  const link = post.link || post.guid || title;\n\n  if (!keywords.some((k) => text.includes(k))) continue;\n  if (mustAlso.length && !mustAlso.some((k) => text.includes(k))) continue;\n  if (Number.isNaN(published) || published < cutoff) continue;\n  if (seen.has(link)) continue;\n\n  seen.add(link);\n  const round = (title.match(ROUND_RE) || text.match(ROUND_RE) || [''])[0];\n  const amount = (title.match(AMOUNT_RE) || [''])[0].trim();\n  results.push({\n    json: {\n      title,\n      link,\n      published: new Date(published).toISOString().slice(0, 10),\n      round: round ? round.replace(/\\b\\w/g, (c) => c.toUpperCase()) : 'Unknown',\n      amount: amount || 'Unknown',\n      message: `New funding signal: ${title}\\nRound: ${round || 'unknown'} | Amount: ${amount || 'unknown'} | ${new Date(published).toISOString().slice(0, 10)}\\n${link}`,\n    },\n  });\n}\n\n// Remember up to 500 links so the same post is never sent twice.\nstaticData.seenLinks = [...seen].slice(-500);\nreturn results;\n"
+      },
+      "id": "119a3e86-7b06-572e-848d-71e445f2c673",
+      "name": "Keep fresh funding posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/ME/PLEASE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.message }) }}",
+        "options": {}
+      },
+      "id": "f64c7ecd-3f19-5a23-b902-7b55395d7991",
+      "name": "Send to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every 6 hours": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read feed": {
+      "main": [
+        [
+          {
+            "node": "Keep fresh funding posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep fresh funding posts": {
+      "main": [
+        [
+          {
+            "node": "Send to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}

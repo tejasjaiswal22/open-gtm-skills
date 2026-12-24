@@ -1,0 +1,15 @@
+{
+  "name": "open-gtm-skills",
+  "description": "Free, community-built Claude skills for GTM engineers",
+  "owner": {
+    "name": "Tejas Jaiswal",
+    "url": "https://github.com/tejasjaiswal22"
+  },
+  "plugins": [
+    {
+      "name": "open-gtm-skills",
+      "source": "./",
+      "description": "Cold email, follow-ups, reply triage, ICP scoring, signal-based outbound, list cleaning, deliverability checks and more"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+name: Welcome first-time contributors
+
+on:
+  pull_request_target:
+    types: [opened]
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/first-interaction@v1
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          issue-message: |
+            Thanks for opening your first issue here! A maintainer will reply within 48 hours. If you'd like to build it yourself, say so and we'll help you get started.
+          pr-message: |
+            Thanks for your first pull request! A maintainer will review it within 48 hours. While you wait, check that CI is green (`python3 scripts/validate.py` runs the same checks locally). Once it's merged you'll be credited in the README.

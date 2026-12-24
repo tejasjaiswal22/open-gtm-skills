@@ -1,0 +1,14 @@
+{
+  "name": "open-gtm-skills",
+  "displayName": "Open GTM Skills",
+  "version": "0.1.0",
+  "description": "Free Claude skills for GTM engineers: cold email, follow-ups, reply triage, ICP scoring, signal-based outbound, list cleaning, deliverability checks and more.",
+  "author": {
+    "name": "Tejas Jaiswal",
+    "url": "https://github.com/tejasjaiswal22"
+  },
+  "homepage": "https://github.com/tejasjaiswal22/open-gtm-skills",
+  "repository": "https://github.com/tejasjaiswal22/open-gtm-skills",
+  "license": "MIT",
+  "keywords": ["gtm", "outbound", "cold-email", "sales", "revops", "deliverability", "n8n"]
+}

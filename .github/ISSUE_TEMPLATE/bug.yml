@@ -1,0 +1,21 @@
+name: Something's wrong
+description: A skill gives bad output, a workflow fails, or a script breaks
+labels: ["bug"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which skill, workflow or script?
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: Input you gave, command you ran, or the n8n error. Remove private data first.

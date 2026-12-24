@@ -1,0 +1,203 @@
+[
+  {
+    "title": "New skill: linkedin-dm-writer",
+    "labels": [
+      "good first issue",
+      "skill"
+    ],
+    "body": "## What\nA skill that writes LinkedIn connection notes and first DMs for B2B outreach.\n\n## Why\nLinkedIn is the second channel after email for most GTM teams, and connection notes have a tight character limit, so they need their own rules.\n\n## Done when\n- [ ] `skills/linkedin-dm-writer/SKILL.md` following `templates/SKILL_TEMPLATE.md`\n- [ ] Rules for connection notes (short, one real reason to connect, no pitch) and for the first DM after accepting\n- [ ] A checklist and two examples\n- [ ] `python3 scripts/validate.py` passes\n\n## Pointers\n- Borrow the honesty and freshness rules from `skills/cold-email-writer`\n- Keep pitch out of the connection note\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "New skill: cold-call-opener",
+    "labels": [
+      "good first issue",
+      "skill"
+    ],
+    "body": "## What\nA skill that writes permission-based cold call openers and short answers to the five most common objections.\n\n## Why\nMany GTM teams mix calls into sequences, and a good opener is a reusable asset.\n\n## Done when\n- [ ] SKILL.md with an opener structure, objection table and checklist\n- [ ] At least one worked example\n- [ ] Validation passes\n\n## Pointers\n- Keep it respectful: no fake urgency or tricks\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "New skill: case-study-writer",
+    "labels": [
+      "good first issue",
+      "skill"
+    ],
+    "body": "## What\nA skill that turns a customer win (notes, Slack thread, call transcript) into a one-page case study with a claims check.\n\n## Why\nProof powers cold email. Most teams have wins but no write-ups.\n\n## Done when\n- [ ] Structure: customer, problem, what changed, result with numbers, quote\n- [ ] Rule: every number must come from the input or be flagged\n- [ ] Example and checklist\n- [ ] Validation passes\n\n## Pointers\n- See the proof rules in `skills/cold-email-writer`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "New skill: icp-from-closed-won",
+    "labels": [
+      "help wanted",
+      "skill"
+    ],
+    "body": "## What\nA skill that reads a CSV export of closed-won deals and drafts an ICP: common firmographics, triggers and titles, with counts.\n\n## Why\nMost ICPs are guesses. Deriving one from real wins is more honest and feeds `icp-scorer`.\n\n## Done when\n- [ ] SKILL.md that explains how to group and count, and what sample sizes are too small to trust\n- [ ] Output: a draft ICP plus a rubric in the `icp-scorer` format\n- [ ] Example with a small made-up CSV\n\n## Pointers\n- Pair it with `skills/icp-scorer`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "New skill: competitor-teardown",
+    "labels": [
+      "good first issue",
+      "skill"
+    ],
+    "body": "## What\nA skill that compares 2 to 5 competitors from pasted website copy: positioning, ICP, pricing model, proof and gaps.\n\n## Why\nUseful for positioning, battlecards and outbound angles.\n\n## Done when\n- [ ] Table output plus three 'angles we can own'\n- [ ] Rule: only claims found in the pasted copy\n- [ ] Example and checklist\n\n## Pointers\n- Use the credit-saver approach: ask for pasted copy instead of browsing\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "New skill: objection-handler",
+    "labels": [
+      "good first issue",
+      "skill"
+    ],
+    "body": "## What\nA skill that drafts short, honest replies to common outbound objections ('send me info', 'no budget', 'we use X').\n\n## Why\nReplies to objections are where many deals stall.\n\n## Done when\n- [ ] Objection table with a reply pattern for each\n- [ ] Rule: never argue, never invent proof\n- [ ] Checklist and example\n\n## Pointers\n- Can hand off from `skills/reply-triage`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "Workflow: job-post signal monitor (Greenhouse, Lever, Ashby)",
+    "labels": [
+      "help wanted",
+      "workflow"
+    ],
+    "body": "## What\nAn n8n workflow that checks public job board APIs for a list of companies and alerts when a target role (for example 'SDR' or 'RevOps') appears.\n\n## Why\nHiring is one of the strongest buying signals, and these job board APIs are public and free.\n\n## Done when\n- [ ] `workflows/job-post-signal-monitor/workflow.json` and README\n- [ ] Config node with company board names and role keywords\n- [ ] Dedupe so each post alerts once\n- [ ] A test for the Code nodes in `tests/workflows.test.mjs`\n\n## Pointers\n- Greenhouse: `boards-api.greenhouse.io/v1/boards/<company>/jobs`\n- Lever: `api.lever.co/v0/postings/<company>`\n- Ashby: `api.ashbyhq.com/posting-api/job-board/<company>`\n- Copy the dedupe pattern from `workflows/funding-signal-monitor`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "funding-signal-monitor: read several RSS feeds",
+    "labels": [
+      "good first issue",
+      "workflow"
+    ],
+    "body": "## What\nLet the funding monitor read a list of feeds instead of one.\n\n## Why\nOne feed misses most rounds, especially outside the US.\n\n## Done when\n- [ ] Config holds a `feeds` array\n- [ ] Posts from every feed are filtered and deduped together\n- [ ] README lists 3 or more free funding feeds (check each link is live)\n- [ ] Tests updated\n\n## Pointers\n- The RSS Read node runs once per input item, so Config can return one item per feed\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "funding-signal-monitor: also write signals to Google Sheets",
+    "labels": [
+      "good first issue",
+      "workflow"
+    ],
+    "body": "## What\nAdd an optional Google Sheets node that appends each signal (date, title, round, amount, link).\n\n## Why\nTeams want a running list, not just Slack pings.\n\n## Done when\n- [ ] Sheets node after the filter, with clear column names\n- [ ] README explains connecting a Google account\n- [ ] Credentials removed before export\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "hn-keyword-monitor: add Reddit as a source",
+    "labels": [
+      "help wanted",
+      "workflow"
+    ],
+    "body": "## What\nAdd Reddit search as a second source in the keyword monitor.\n\n## Why\nBuying-intent questions ('what CRM do you use?') show up on Reddit a lot.\n\n## Done when\n- [ ] Uses Reddit's official API with the user's own app credentials, set up in n8n\n- [ ] README explains how to create the Reddit app\n- [ ] Results merged into the same Slack digest and deduped\n\n## Pointers\n- Check Reddit's current API terms before building\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "speed-to-lead-router: create the contact in a CRM",
+    "labels": [
+      "help wanted",
+      "workflow"
+    ],
+    "body": "## What\nBefore alerting, create or update the lead in a CRM (HubSpot free CRM or Twenty, the open-source CRM).\n\n## Why\nAlerts without a CRM record get lost.\n\n## Done when\n- [ ] Optional CRM node after scoring\n- [ ] README covers setup\n- [ ] Credentials removed before export\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "New workflow: reply triage from Gmail",
+    "labels": [
+      "help wanted",
+      "workflow"
+    ],
+    "body": "## What\nAn n8n workflow that watches a Gmail label for replies, classifies them with the categories in `skills/reply-triage`, and labels them.\n\n## Why\nTurns the reply-triage skill into an always-on automation.\n\n## Done when\n- [ ] Gmail trigger, a classifier step (keyword rules first, optional LLM call), Gmail label step\n- [ ] Unsubscribe replies are always caught\n- [ ] README and tests for any Code nodes\n\n## Pointers\n- Start with keyword rules so it works with no paid API\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "deliverability-doctor: add an MTA-STS check",
+    "labels": [
+      "good first issue",
+      "deliverability-doctor"
+    ],
+    "body": "## What\nCheck whether a domain publishes an MTA-STS record (`_mta-sts.<domain>` TXT starting `v=STSv1`) and explain what it does.\n\n## Why\nMTA-STS protects mail in transit and is an easy win to report.\n\n## Done when\n- [ ] New `check_mta_sts` function, reported as info or warn (never fail)\n- [ ] Tests in `tests/test_doctor.py` using `StaticResolver`\n- [ ] Plain-English message and fix\n\n## Pointers\n- Follow the shape of `check_dmarc` in `skills/deliverability-doctor/scripts/doctor.py`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "deliverability-doctor: add a BIMI check",
+    "labels": [
+      "good first issue",
+      "deliverability-doctor"
+    ],
+    "body": "## What\nCheck for a BIMI record (`default._bimi.<domain>` TXT starting `v=BIMI1`) and explain that it needs DMARC at quarantine or reject.\n\n## Why\nBIMI shows your logo in some inboxes, and people ask about it.\n\n## Done when\n- [ ] New check reported as info\n- [ ] Warn if BIMI exists but DMARC is p=none\n- [ ] Tests\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "deliverability-doctor: read the DKIM selector from a pasted email header",
+    "labels": [
+      "good first issue",
+      "deliverability-doctor"
+    ],
+    "body": "## What\nAdd `--header-file` so users can paste a raw email header; the script reads `s=` and `d=` from the DKIM-Signature line and checks that selector.\n\n## Why\nFinding the DKIM selector is the most common blocker for non-technical users.\n\n## Done when\n- [ ] Parses one or more DKIM-Signature headers\n- [ ] Uses the found selectors first\n- [ ] Tests with a sample header\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "deliverability-doctor: batch mode for many domains",
+    "labels": [
+      "help wanted",
+      "deliverability-doctor"
+    ],
+    "body": "## What\nAdd `--batch domains.txt --csv out.csv` to check many domains and write one row per domain with fail and warn counts.\n\n## Why\nAgencies check client domains in bulk.\n\n## Done when\n- [ ] Batch flag and CSV output\n- [ ] Reuses one resolver cache\n- [ ] Tests with `StaticResolver`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "lead-list-cleaner: normalise company names",
+    "labels": [
+      "good first issue",
+      "lead-list-cleaner"
+    ],
+    "body": "## What\nAdd a `company_clean` column that strips legal suffixes (Inc, LLC, Ltd, Pvt Ltd, GmbH, SAS) and extra punctuation.\n\n## Why\nCompany names are used in email first lines, and 'Acme Technologies Pvt. Ltd.' reads like a robot wrote it.\n\n## Done when\n- [ ] Function with a suffix list, applied when a company column exists\n- [ ] Tests for at least 8 cases\n- [ ] Doc updated in SKILL.md\n\n## Pointers\n- See `clean_rows` in `skills/lead-list-cleaner/scripts/clean_leads.py`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "lead-list-cleaner: split full names into first and last",
+    "labels": [
+      "good first issue",
+      "lead-list-cleaner"
+    ],
+    "body": "## What\nWhen the CSV has only a full name column, add `first_name_guess` and `last_name_guess` columns.\n\n## Why\nMost email tools need a first name.\n\n## Done when\n- [ ] Handles middle names and single names\n- [ ] Leaves the original column alone\n- [ ] Tests\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "lead-list-cleaner: normalise phone numbers",
+    "labels": [
+      "help wanted",
+      "lead-list-cleaner"
+    ],
+    "body": "## What\nAdd an optional `--default-country` flag and a `phone_clean` column in international format (+<country code><number>).\n\n## Why\nDialers and CRMs reject messy phone numbers.\n\n## Done when\n- [ ] Standard library only\n- [ ] Leaves unparseable numbers blank and flags them\n- [ ] Tests\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "Glossary: add five missing terms",
+    "labels": [
+      "good first issue",
+      "docs"
+    ],
+    "body": "## What\nAdd five terms to `docs/glossary.md`, for example: champion, multi-threading, speed to lead, catch-all email, SAM/SOM.\n\n## Why\nThe glossary is the easiest way to learn the field and the easiest first PR.\n\n## Done when\n- [ ] Same format as existing entries (meaning, example, common mistake)\n- [ ] Alphabetical order kept\n\n## Pointers\n- One PR per person please, so more people can join in\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "Example: add a sample CSV and walkthrough for icp-scorer",
+    "labels": [
+      "good first issue",
+      "docs",
+      "skill"
+    ],
+    "body": "## What\nAdd `skills/icp-scorer/examples/accounts.csv` (made-up companies) and a short walkthrough of scoring it.\n\n## Why\nExamples help people trust and adopt a skill.\n\n## Done when\n- [ ] 15 to 30 made-up rows, clearly fictional\n- [ ] Expected output table in a markdown file\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "Translate the README into Hindi",
+    "labels": [
+      "good first issue",
+      "translation"
+    ],
+    "body": "## What\nAdd `docs/translations/README.hi.md` and link it from the main README.\n\n## Why\nMany GTM learners in India read Hindi more comfortably.\n\n## Done when\n- [ ] Full translation of the README\n- [ ] Links still work\n- [ ] Tool names stay in English\n\n## Pointers\n- Other languages welcome too: open one issue per language\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "Translate the README into Spanish or Portuguese",
+    "labels": [
+      "good first issue",
+      "translation"
+    ],
+    "body": "## What\nAdd `docs/translations/README.es.md` or `README.pt-BR.md` and link it from the main README.\n\n## Why\nLarge GTM communities work in Spanish and Portuguese.\n\n## Done when\n- [ ] Full translation\n- [ ] Links still work\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "Add a plugin icon",
+    "labels": [
+      "good first issue",
+      "docs"
+    ],
+    "body": "## What\nDesign a simple square icon (PNG, 512 to 2048 px) at `.claude-plugin/icon.png` and set `icon` in `plugin.json`.\n\n## Why\nThe plugin validator recommends an icon, and it helps the listing look finished.\n\n## Done when\n- [ ] Original artwork, no logos of other companies\n- [ ] `claude plugin validate .` passes\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  },
+  {
+    "title": "New skill: sequence-reviewer",
+    "labels": [
+      "good first issue",
+      "skill"
+    ],
+    "body": "## What\nA skill that reviews a full outbound sequence against the rules in cold-email-writer and follow-up-writer and returns fixes line by line.\n\n## Why\nReviewing is faster than writing, and most teams already have sequences.\n\n## Done when\n- [ ] Scorecard output with one fix per problem\n- [ ] Checklist and example\n\n## Pointers\n- Reuse checklists from `skills/cold-email-writer` and `skills/follow-up-writer`\n\n---\nNew to open source? Comment \"I'll take this\" and read [CONTRIBUTING.md](https://github.com/tejasjaiswal22/open-gtm-skills/blob/main/CONTRIBUTING.md). Questions are welcome here."
+  }
+]

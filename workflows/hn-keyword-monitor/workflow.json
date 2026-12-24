@@ -1,0 +1,171 @@
+{
+  "name": "Hacker News keyword monitor (open-gtm-skills)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Hacker News keyword monitor\nEvery hour: search Hacker News stories and comments for your keywords (free Algolia API, no key), skip ones already sent, and post a digest to Slack. Good for brand, competitor and buying-intent mentions.\n\n1. Edit the list in **Keywords**\n2. Paste your Slack incoming webhook URL in **Send to Slack**\n3. Activate",
+        "height": 250,
+        "width": 460
+      },
+      "id": "b9e10f63-d301-5fd0-a744-7550ee711b40",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "403f5367-14a4-5fc6-9786-2153108ca5ee",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per keyword. Edit the list to watch your own topics, competitors or brand.\nconst keywords = ['clay.com', 'cold email', 'gtm engineer', 'outbound sales'];\nconst lookbackHours = 2; // match the schedule interval, with a little overlap\nconst since = Math.floor(Date.now() / 1000) - lookbackHours * 3600;\nreturn keywords.map((keyword) => ({ json: { keyword, since } }));\n"
+      },
+      "id": "d23d673f-0204-598a-aa5c-6fd22f169dff",
+      "name": "Keywords",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search_by_date",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "tags",
+              "value": "(story,comment)"
+            },
+            {
+              "name": "numericFilters",
+              "value": "=created_at_i>{{ $json.since }}"
+            },
+            {
+              "name": "hitsPerPage",
+              "value": "50"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2c156518-f024-5e01-99d0-f19fa6b25741",
+      "name": "Search Hacker News",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Flatten hits from every keyword, drop ones already sent, and build one message.\nconst configs = $('Keywords').all().map((i) => i.json);\nconst staticData = $getWorkflowStaticData('global');\nconst seen = new Set(staticData.seenIds || []);\nconst lines = [];\n\n$input.all().forEach((item, index) => {\n  const keyword = (configs[index] || {}).keyword || '';\n  for (const hit of item.json.hits || []) {\n    if (seen.has(hit.objectID)) continue;\n    seen.add(hit.objectID);\n    const title = hit.title || hit.story_title || '(no title)';\n    const kind = hit.comment_text ? 'comment on' : 'story';\n    const link = `https://news.ycombinator.com/item?id=${hit.objectID}`;\n    lines.push(`[${keyword}] ${kind} \"${title}\" by ${hit.author}: ${link}`);\n  }\n});\n\nstaticData.seenIds = [...seen].slice(-1000);\nif (!lines.length) return [];\nreturn [{ json: { count: lines.length, message: `${lines.length} new Hacker News mention(s):\\n` + lines.slice(0, 30).join('\\n') } }];\n"
+      },
+      "id": "45d2368c-8ece-5974-94a4-0f6c3d38754f",
+      "name": "New mentions only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/ME/PLEASE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.message }) }}",
+        "options": {}
+      },
+      "id": "51e47627-8f7d-5b80-9e3e-5bf01f3eddb9",
+      "name": "Send to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keywords": {
+      "main": [
+        [
+          {
+            "node": "Search Hacker News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Hacker News": {
+      "main": [
+        [
+          {
+            "node": "New mentions only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New mentions only": {
+      "main": [
+        [
+          {
+            "node": "Send to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}

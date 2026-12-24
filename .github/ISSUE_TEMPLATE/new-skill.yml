@@ -1,0 +1,33 @@
+name: New skill idea
+description: Suggest a Claude skill for a GTM job
+labels: ["skill", "idea"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Skill name
+      placeholder: linkedin-dm-writer
+    validations:
+      required: true
+  - type: textarea
+    id: job
+    attributes:
+      label: What job does it do?
+      description: One job per skill. When should Claude load it?
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Rules or steps you follow today
+      description: The know-how that makes the output good. Bullet points are fine.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Do you want to build it?
+      options:
+        - Yes, assign it to me
+        - Maybe, with some help
+        - No, just suggesting
+    validations:
+      required: true

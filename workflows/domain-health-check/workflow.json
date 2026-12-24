@@ -1,0 +1,156 @@
+{
+  "name": "Domain health check (open-gtm-skills)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Domain health check\nGET `<webhook-url>?domain=acme.io` and get back MX, SPF, DMARC and DKIM findings as JSON, in plain English. Uses Google's free DNS-over-HTTPS API, no credentials.\n\nFor the full check (nested SPF lookups, 30 DKIM selectors) run `skills/deliverability-doctor/scripts/doctor.py`.",
+        "height": 240,
+        "width": 460
+      },
+      "id": "35613719-2ef0-5880-8d5b-09b142462f29",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "path": "domain-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "81da6692-1a3f-534c-88e7-40b5a226efcc",
+      "name": "Check domain",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3f6d1f1f-0f8a-5aca-8bcc-8faaa500eb3a"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read ?domain= from the request and build the DNS lookups to run.\nconst raw = String(($input.first().json.query || {}).domain || '').trim().toLowerCase();\nconst domain = raw.replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\nif (!/^[a-z0-9-]+(\\.[a-z0-9-]+)+$/.test(domain)) {\n  throw new Error('Pass a domain, for example ?domain=acme.io');\n}\nreturn [\n  { json: { domain, check: 'mx', name: domain, type: 'MX' } },\n  { json: { domain, check: 'spf', name: domain, type: 'TXT' } },\n  { json: { domain, check: 'dmarc', name: `_dmarc.${domain}`, type: 'TXT' } },\n  { json: { domain, check: 'dkim_google', name: `google._domainkey.${domain}`, type: 'TXT' } },\n  { json: { domain, check: 'dkim_microsoft', name: `selector1._domainkey.${domain}`, type: 'TXT' } },\n];\n"
+      },
+      "id": "34435343-2810-5487-9846-a27ccb0c29b9",
+      "name": "Build lookups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://dns.google/resolve",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "type",
+              "value": "={{ $json.type }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30eb7f12-1070-52e7-b7dc-4786d2eaebd3",
+      "name": "DNS lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the DNS answers into plain-English findings.\nconst queries = $('Build lookups').all().map((i) => i.json);\nconst answers = {};\n$input.all().forEach((item, index) => {\n  const q = queries[index];\n  const wanted = q.type === 'MX' ? 15 : 16;\n  answers[q.check] = (item.json.Answer || [])\n    .filter((a) => a.type === wanted)\n    .map((a) => String(a.data || '').replace(/\"\\s*\"/g, '').replace(/^\"|\"$/g, ''));\n});\n\nconst findings = [];\nconst add = (check, status, message, fix = '') => findings.push({ check, status, message, fix });\n\n// MX\nif (!answers.mx.length) add('MX', 'fail', 'No MX records, so replies to this domain bounce.', 'Add MX records from your email provider.');\nelse add('MX', 'pass', `${answers.mx.length} MX record(s) found.`);\n\n// SPF\nconst spf = answers.spf.filter((t) => t.toLowerCase().startsWith('v=spf1'));\nif (!spf.length) add('SPF', 'fail', 'No SPF record.', 'Add one TXT record such as \"v=spf1 include:_spf.google.com ~all\".');\nelse if (spf.length > 1) add('SPF', 'fail', 'More than one SPF record, which makes SPF fail.', 'Merge them into one record.');\nelse {\n  const terms = spf[0].toLowerCase().split(/\\s+/);\n  const all = terms.find((t) => t.replace(/^[+~?-]/, '') === 'all');\n  if (!all) add('SPF', 'warn', 'SPF has no \"all\" at the end.', 'End it with ~all or -all.');\n  else if (all === '+all' || all === 'all') add('SPF', 'fail', 'SPF ends in +all, which lets anyone send as you.', 'Change it to ~all or -all.');\n  else add('SPF', 'pass', `SPF found (${all}).`);\n  const lookups = terms.filter((t) => /^[+~?-]?(include:|exists:|redirect=|a$|a:|a\\/|mx$|mx:|mx\\/|ptr)/.test(t)).length;\n  if (lookups > 10) add('SPF lookups', 'fail', `SPF uses ${lookups} lookups at the top level alone; the limit is 10.`, 'Remove unused includes.');\n  else add('SPF lookups', 'info', `SPF uses ${lookups} lookup(s) at the top level. Nested includes add more; run the deliverability-doctor script for the full count.`);\n}\n\n// DMARC\nconst dmarc = answers.dmarc.filter((t) => t.toLowerCase().startsWith('v=dmarc1'));\nif (!dmarc.length) add('DMARC', 'fail', 'No DMARC record.', `Add a TXT record at _dmarc.${queries[0].domain}: \"v=DMARC1; p=none; rua=mailto:dmarc@${queries[0].domain}\".`);\nelse {\n  const policy = (dmarc[0].match(/p=([a-z]+)/i) || [])[1] || '';\n  if (policy === 'none') add('DMARC', 'warn', 'DMARC is p=none: reports only, spoofed mail still gets delivered.', 'Move to p=quarantine once reports look clean.');\n  else if (policy === 'quarantine' || policy === 'reject') add('DMARC', 'pass', `DMARC policy is ${policy}.`);\n  else add('DMARC', 'fail', 'DMARC policy is missing or invalid.', 'Set p=none, p=quarantine or p=reject.');\n  if (!/rua=/i.test(dmarc[0])) add('DMARC reports', 'warn', 'No rua address, so you get no DMARC reports.', 'Add rua=mailto:<inbox>.');\n}\n\n// DKIM (only the two most common selectors; the Python script checks about 30)\nconst dkimFound = ['dkim_google', 'dkim_microsoft'].filter((k) => answers[k].some((t) => /p=/.test(t)));\nif (dkimFound.length) add('DKIM', 'pass', `DKIM key found (${dkimFound.join(', ').replace(/dkim_/g, '')}).`);\nelse add('DKIM', 'warn', 'No DKIM key under the Google or Microsoft selectors. Your provider may use another selector.', 'Check your provider settings for the DKIM selector.');\n\nconst failed = findings.filter((f) => f.status === 'fail').length;\nreturn [{ json: { domain: queries[0].domain, failed, warnings: findings.filter((f) => f.status === 'warn').length, findings } }];\n"
+      },
+      "id": "6aa0a3ce-7893-5964-a7f4-5b08618125d8",
+      "name": "Explain results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "1474963c-7fa8-5dd8-8987-d3aee4433a47",
+      "name": "Send report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Check domain": {
+      "main": [
+        [
+          {
+            "node": "Build lookups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build lookups": {
+      "main": [
+        [
+          {
+            "node": "DNS lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DNS lookup": {
+      "main": [
+        [
+          {
+            "node": "Explain results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain results": {
+      "main": [
+        [
+          {
+            "node": "Send report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}

@@ -1,0 +1,33 @@
+name: New n8n workflow idea
+description: Suggest an n8n automation for GTM work
+labels: ["workflow", "idea"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Workflow name
+      placeholder: job-post-signal-monitor
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it automate?
+      description: Trigger, steps, and where the result goes.
+    validations:
+      required: true
+  - type: textarea
+    id: tools
+    attributes:
+      label: Tools and accounts it needs
+      description: Free tools are preferred. Name any paid tool and a free fallback.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Do you want to build it?
+      options:
+        - Yes, assign it to me
+        - Maybe, with some help
+        - No, just suggesting
+    validations:
+      required: true
