@@ -1,6 +1,8 @@
 # Starter issues
 
-25 ready-to-open issues for the launch. `scripts/create_starter_issues.py` opens them on GitHub once the repo is public. Labelled `good first issue` ones are small enough for a first pull request.
+The 25 launch issues are now live on GitHub. **Pick one there, not here:** [good first issues](https://github.com/tejasjaiswal22/open-gtm-skills/labels/good%20first%20issue) and [help wanted](https://github.com/tejasjaiswal22/open-gtm-skills/labels/help%20wanted). Comment "I'll take this" on the issue to claim it (see [CONTRIBUTING.md](../CONTRIBUTING.md#claiming-an-issue)).
+
+This file is the source `scripts/create_starter_issues.py` used to open them. Labelled `good first issue` ones are small enough for a first pull request.
 
 ## 1. New skill: linkedin-dm-writer
 Labels: `good first issue`, `skill`

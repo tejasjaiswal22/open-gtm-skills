@@ -13,7 +13,16 @@ Thanks for helping. This repo grows one skill, one workflow and one fix at a tim
 | Add a check to the deliverability doctor | 1 to 2 h | `skills/deliverability-doctor/scripts/doctor.py` |
 | Translate the README | 30 min | `docs/translations/` |
 
-Not sure where to start? Pick an issue labelled [`good first issue`](https://github.com/tejasjaiswal22/open-gtm-skills/labels/good%20first%20issue) and comment "I'll take this" so nobody else starts the same thing.
+Not sure where to start? Pick an issue labelled [`good first issue`](https://github.com/tejasjaiswal22/open-gtm-skills/labels/good%20first%20issue).
+
+## Claiming an issue
+
+1. Comment "I'll take this" on the issue. A maintainer assigns it to you within 24 hours.
+2. Take one issue at a time. Once your pull request is merged, grab the next one.
+3. If there's no pull request or update after 7 days, the issue goes back to the pool so someone else can pick it up. Just comment if you need more time.
+4. Already assigned to someone? Pick another one, or ask in the issue if you can help.
+
+Stuck? Ask in the issue or in [Discussions](https://github.com/tejasjaiswal22/open-gtm-skills/discussions). There are no silly questions here.
 
 ## Your first pull request, step by step
 
@@ -84,6 +93,10 @@ If your workflow has Code nodes, add a test in `tests/workflows.test.mjs` (copy 
 - Plain words, short sentences. Write for a smart new SDR, not for an expert.
 - British or American spelling are both fine; be consistent within a file.
 - Use tables and checklists where they help someone scan.
+
+## What we merge
+
+Every merged pull request should be something a GTM engineer would actually use: a skill, a workflow, a fix, a test or a doc that helps. We don't merge filler (a single-word change made only to get a merge, or content generated in bulk without checking). If you used AI to help, that's fine; just test what you submit and make sure you understand it.
 
 ## Review
 

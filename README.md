@@ -77,9 +77,11 @@ More detail, including n8n imports, in [docs/install.md](docs/install.md).
 
 New here? Good. Most contributions are one Markdown file and take about 30 minutes.
 
-1. Pick an issue labelled [`good first issue`](https://github.com/tejasjaiswal22/open-gtm-skills/labels/good%20first%20issue), or add a skill you already use at work.
+1. Pick an issue labelled [`good first issue`](https://github.com/tejasjaiswal22/open-gtm-skills/labels/good%20first%20issue) and comment "I'll take this" to claim it, or add a skill you already use at work.
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md) (five minutes).
 3. Open a pull request. Pull requests get a first review within 48 hours.
+
+Questions or ideas? Start a thread in [Discussions](https://github.com/tejasjaiswal22/open-gtm-skills/discussions).
 
 Everyone who gets a pull request merged is credited below.
 

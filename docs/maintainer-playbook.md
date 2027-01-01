@@ -4,13 +4,19 @@ How to run this repo so contributors come back. Written for the maintainers.
 
 ## Before going public
 
-- [ ] Create the repo on GitHub (public, no template), push `main`.
+- [x] Create the repo on GitHub (public, no template), push `main`.
 - [ ] Settings: turn on **Issues** and **Discussions**. Turn off **Wiki** and **Projects** if unused.
-- [ ] Add topics: `gtm`, `claude-skills`, `n8n`, `outbound`, `cold-email`, `sales-automation`, `revops`, `deliverability`, `claude-code`.
-- [ ] Branch protection on `main`: require the CI check and one review (yours).
-- [ ] Run `python3 scripts/create_starter_issues.py --repo OWNER/open-gtm-skills --yes` to create labels and starter issues.
+- [ ] Add topics: `gtm`, `claude-skills`, `n8n`, `outbound`, `cold-email`, `sales-automation`, `revops`, `deliverability`, `claude-code`, `gtm-engineering`.
+- [ ] Branch protection on `main`: require the CI check on pull requests (admins can still push fixes).
+- [x] Run `python3 scripts/create_starter_issues.py --repo OWNER/open-gtm-skills --yes` to create labels and starter issues.
 - [ ] Pin 3 starter issues and one Discussion called "Introduce yourself".
 - [ ] Add a social preview image (Settings > General).
+
+## Claiming and assigning
+
+- When someone comments "I'll take this", assign the issue to them the same day.
+- One open issue per person. If there's no pull request or update after 7 days, ask once, then unassign and put it back.
+- Keep at least 10 unassigned `good first issue` issues open at all times.
 
 ## Every day
 
